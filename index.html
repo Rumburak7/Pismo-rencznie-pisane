@@ -50,24 +50,31 @@ h2{font-size:15px;margin:18px 0 8px;color:#1f3a5f}
 .s{display:grid;grid-template-columns:140px 1fr 58px;gap:8px;align-items:center;margin:6px 0}
 .s output{text-align:right;font-size:13px}
 select{font:inherit;padding:6px;border:1px solid #9fb0c2;border-radius:7px;background:#fff;color:#1c2733}
+#nad,#adr{height:112px}.koperta #list,.koperta .tylkolist,body:not(.koperta) #kop,body:not(.koperta) .tylkokop{display:none!important}#ksiazka{flex:1;min-width:120px}
 #warn{background:#fff1cc;border:1px solid #e0b94a;border-radius:7px;padding:8px;margin-top:8px}#warn:empty{display:none}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 #druk{display:none}
 @media(max-width:800px){body{height:auto}main{flex-direction:column}#l{width:auto;border:0}#r{padding:12px}}
 @media print{header,main{display:none!important}body{display:block;height:auto;background:#fff}#druk{display:block}#druk img{display:block;width:100%;height:auto;break-after:page}#druk img:last-child{break-after:auto}}
 </style><style id="ps"></style></head><body>
-<header><h1>Pismo odręczne</h1><small>autor Adam Bryks 2026 · v1.00</small>
+<header><h1>Pismo odręczne</h1><small>autor Adam Bryks 2026 · v1.10</small>
 <button class="g" id="drukuj">🖨 Drukuj</button><button class="g" id="pdf">Zapisz PDF</button><button id="png">Zapisz obrazek</button>
 <button id="zap">Zapisz projekt</button><label class="btn" for="otw">Otwórz projekt</label><input type="file" id="otw" accept=".json"></header>
 <main><div id="l">
-<h2 style="margin-top:0"><label for="t">Tekst</label></h2><textarea id="t" spellcheck="false"></textarea>
-<p class="hint">Linia zaczynająca się od <b>#</b> to tytuł (większy, na środku). Linia od <b>&gt;</b> idzie do prawej, np. data albo podpis.</p><div id="warn" role="status"></div>
+<div class="row" style="margin-top:0"><button id="tList">✉ List / kartka</button><button id="tKop">📮 Koperta</button></div>
+<div id="kop"><h2><label for="nad">Nadawca (mały, z lewej u góry)</label></h2><textarea id="nad" spellcheck="false"></textarea>
+<h2><label for="adr">Adresat</label></h2><textarea id="adr" spellcheck="false"></textarea>
+<div class="row"><button id="zapam">Zapamiętaj adresata</button><select id="ksiazka" aria-label="Zapisane adresy"></select><button id="usun">Usuń</button></div>
+<p class="hint">Zapisane adresy zostają tylko w tej przeglądarce, na tym komputerze.</p></div>
+<div id="list"><h2><label for="t">Tekst</label></h2><textarea id="t" spellcheck="false"></textarea>
+<p class="hint">Linia zaczynająca się od <b>#</b> to tytuł (większy, na środku). Linia od <b>&gt;</b> idzie do prawej, np. data albo podpis.</p></div><div id="warn" role="status"></div>
 <h2>Pismo</h2><div id="pisma"></div>
 <div class="row"><label class="btn" for="ttf">Wgraj własne pismo (.ttf)</label><input type="file" id="ttf" accept=".ttf,.otf,.woff,.woff2"></div>
 <h2>Tusz</h2><div class="row" id="inks"></div>
-<h2>Kartka</h2><div class="row"><select id="papier" aria-label="Wygląd kartki"></select><select id="format" aria-label="Rozmiar kartki"></select>
-<label class="btn" for="tlo">Własne tło</label><input type="file" id="tlo" accept="image/*"></div>
-<div class="row"><label><input type="checkbox" id="beztla"> Drukuj sam tekst, bez tła (na gotowym papierze)</label></div>
+<h2><span class="tylkolist">Kartka</span><span class="tylkokop">Rozmiar koperty</span></h2><div class="row"><select id="papier" class="tylkolist" aria-label="Wygląd kartki"></select><select id="format" aria-label="Rozmiar kartki"></select>
+<label class="btn tylkolist" for="tlo">Własne tło</label><input type="file" id="tlo" accept="image/*"></div>
+<div class="row tylkokop"><label><input type="checkbox" id="obr"> Obróć o 180° (gdy wychodzi do góry nogami)</label></div>
+<div class="row tylkolist"><label><input type="checkbox" id="beztla"> Drukuj sam tekst, bez tła (na gotowym papierze)</label></div>
 <h2>Ustawienia</h2><div id="suw"></div>
 <div class="row"><button id="inaczej">Napisz trochę inaczej</button><button id="reset">Ustawienia od nowa</button></div>
 </div><div id="r"></div></main><div id="druk"></div>
@@ -77,9 +84,13 @@ const PISMA=["Zwykłe", "Czytelne", "Długopis", "Notatka", "Szybkie", "Stary li
 const TUSZE=['#1d3f9c','#17202b','#b3202a','#17683f','#5b2d84','#5a3418'];
 const PAPIERY={gladka:'Gładka biała',linie:'W linie',kratka:'W kratkę',kropki:'W kropki',zeszyt:'Zeszyt z marginesem',krem:'Kremowa',stary:'Stary pergamin',swieta:'Świąteczna',wlasne:'Własne tło'};
 const FORMATY={A4:[210,297,'A4'],A4q:[297,210,'A4 poziomo'],A5:[148,210,'A5'],A5q:[210,148,'A5 poziomo'],A6:[105,148,'A6 (pocztówka)'],A6q:[148,105,'A6 poziomo'],A3:[297,420,'A3']};
+const KOPERTY={DL:[220,110,'Podłużna DIN lang 220 × 110'],C65:[229,114,'Podłużna C6/5 229 × 114'],C6:[162,114,'Mała C6 162 × 114'],C5:[229,162,'Duża C5 229 × 162'],KW:[220,110,'Własny wymiar']};
+Object.assign(FORMATY,KOPERTY);
+const KSUW=[['kroz','Wielkość adresu',4,14,.25,7,' mm'],['kodst','Odstęp linii',5,18,.5,9,' mm'],['knad','Wielkość nadawcy',2.5,9,.25,4,' mm'],['kx','Adres: od lewej',10,180,1,105,' mm'],['ky','Adres: od góry',10,130,1,48,' mm'],['nat','Naturalność',0,100,5,45,' %']];
+const KWYM=[['kw','Szerokość koperty',100,297,1,220,' mm'],['kh','Wysokość koperty',70,229,1,110,' mm']];
 const SUW=[['roz','Wielkość pisma',3,20,.25,7,' mm'],['odst','Odstęp linii',5,25,.5,9,' mm'],['nat','Naturalność',0,100,5,45,' %'],['lit','Między literami',-1,3,.1,0,' mm'],['slo','Między słowami',0,8,.25,.75,' mm'],['ml','Margines z lewej',5,60,1,22,' mm'],['mp','Margines z prawej',5,60,1,15,' mm'],['mg','Margines z góry',5,80,1,20,' mm']];
 const START='> 24 grudnia 2026\n\n# Wesołych Świąt!\n\nTutaj wpisz swój tekst. Kliknij w to pole po lewej, skasuj wszystko i napisz albo wklej swoje.\n\nPolskie litery: zażółć gęślą jaźń.\nNiemieckie też: schöne Grüße, Öl, Übung.\n\n> Adam';
-const DOM={txt:START,pismo:0,tusz:TUSZE[0],papier:'linie',format:'A4',beztla:false,ziarno:1};SUW.forEach(s=>DOM[s[0]]=s[5]);
+const DOM={txt:START,pismo:0,tusz:TUSZE[0],papier:'linie',format:'A4',beztla:false,ziarno:1};[...SUW,...KSUW,...KWYM].forEach(s=>DOM[s[0]]=s[5]);Object.assign(DOM,{koperta:false,kformat:'DL',lformat:'A4',obr:false,nad:'Jan Kowalski\nBeispielweg 1\n12345 Musterstadt',adr:'Anna Nowak\nul. Przykładowa 5\n00-001 Warszawa\nPOLEN'});
 let S={...DOM},tloImg=null,wlasne=false;
 try{const z=JSON.parse(localStorage.getItem('pismo-odreczne'));if(z)S={...DOM,...z}}catch(e){}
 if(S.pismo==='w')S.pismo=0;if(S.papier==='wlasne')S.papier='gladka';
@@ -91,7 +102,21 @@ function skala(){const f=fam();if(!xh[f]){mc.font=`400px ${f}`;mc.letterSpacing=
 function los(a,b){let h=(S.ziarno*7919+a*104729+b*15485863)|0;h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return (h>>>0)/2147483648-1}
 const linia=()=>S.papier==='kratka'||S.papier==='kropki'?Math.max(5,Math.round(S.odst/5)*5):S.odst;
 const czcionka=k=>`${S.roz*ED*skala()*k}px ${fam()}, "Segoe Print", cursive`;
+function ulozKoperte(){ // adres sam sie zmniejsza, gdy sie nie miesci
+  const [W,H]=FORMATY[S.format],sl=[];let nr=0;
+  const blok=(txt,roz,odst,x0,y0,szer,wys)=>{
+    const w=txt.replace(/\r/g,'').trim().split('\n').map(z=>z.trim());if(!w.join(''))return;
+    mc.letterSpacing='0px';const k=roz/S.roz;mc.font=czcionka(k);
+    const m=Math.max(...w.map(z=>mc.measureText(z).width+(z.split(' ').length-1)*odst*ED*.08))/ED,f=Math.min(1,szer/m,wys/(odst*w.length));
+    mc.font=czcionka(k*f);const sp=mc.measureText(' ').width+odst*ED*.08*f;
+    w.forEach((z,i)=>{let x=0;const q=z.split(' ').filter(Boolean).map(t=>{const b=mc.measureText(t).width,o={s:t,x,w:b,n:nr++};x+=b+sp;return o});sl.push({sl:q,k:k*f,x0,y:(y0+(i+.8)*odst*f)*ED})});
+    return f};
+  const a=blok(S.nad,S.knad,S.knad*1.45,10,8,W*.45,Math.max(12,Math.min(H*.36,S.ky-12)));
+  const x=Math.min(S.kx,W-40),y=Math.min(S.ky,H-30),b=blok(S.adr,S.kroz,S.kodst,x,y,W-x-12,H-y-14);
+  return{strony:[sl],gora:0,lw:9,naStr:1,maly:b<.98}
+}
 function uloz(){ // dzieli tekst na strony
+  FORMATY.KW[0]=S.kw;FORMATY.KW[1]=S.kh;if(S.koperta)return ulozKoperte();
   const [W,H]=FORMATY[S.format],lw=linia(),szer=(W-S.ml-S.mp)*ED;
   let gora=S.mg;
   if(S.papier==='kratka'||S.papier==='kropki')gora=Math.ceil(gora/5)*5;
@@ -136,57 +161,71 @@ function tlo(c,W,H,u,nr){
     for(const[x,y]of[[8,8],[W-8,8],[8,H-8],[W-8,H-8]]){c.fillStyle='#fff';c.beginPath();c.arc(x,y,6.5,0,7);c.fill();c.strokeStyle='#a9222c';platek(c,x,y,5.4)}
     c.strokeStyle='#dbe7f1';for(let i=0;i<26;i++)platek(c,14+hs(i)*(W-28),14+hs(i+50)*(H-28),1.6+hs(i+99)*3)}
 }
-function rysuj(cv,u,i,dpi,zTlem){
+function rysuj(cv,u,i,dpi,zTlem,pod){
   const[W,H]=FORMATY[S.format],k=dpi/25.4;cv.width=Math.round(W*k);cv.height=Math.round(H*k);
   const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
-  c.save();c.scale(cv.width/W,cv.height/H);if(zTlem)tlo(c,W,H,u,i);c.scale(1/ED,1/ED);
-  const N=S.nat/100,em=S.roz*ED;c.fillStyle=S.tusz;c.textBaseline='alphabetic';
+  c.save();c.scale(cv.width/W,cv.height/H);if(S.koperta){if(pod){c.strokeStyle='#9fb0c2';c.lineWidth=.3;c.setLineDash([2,1.5]);c.strokeRect(W-32,7,25,30);c.setLineDash([]);c.fillStyle='#8496a8';c.font='3.6px "Segoe UI",sans-serif';c.textAlign='center';c.fillText('znaczek',W-19.5,23);c.textAlign='left'}
+    if(S.obr&&!pod){c.translate(W,H);c.rotate(Math.PI)}}else if(zTlem)tlo(c,W,H,u,i);c.scale(1/ED,1/ED);
+  const N=S.nat/100,em0=S.roz*ED,lit=S.koperta?0:S.lit*ED;c.fillStyle=S.tusz;c.textBaseline='alphabetic';
   let nl=i*1000;
   for(const l of u.strony[i]){nl++;
-    c.font=czcionka(l.k);c.letterSpacing=S.lit*ED+'px';
+    const em=S.koperta?em0*l.k:em0;c.font=czcionka(l.k);c.letterSpacing=lit+'px';
     const poch=los(nl,1)*N*.006, wx=los(nl,2)*N*em*.35;
     for(const s of l.sl){
-      const x=S.ml*ED+s.x+wx*(l.k>1?0:1)+los(s.n,3)*N*em*.07,y=l.y-em*.05+poch*s.x+los(s.n,4)*N*em*.09;
+      const x=(l.x0??S.ml)*ED+s.x+wx*(l.k>1&&!S.koperta?0:1)+los(s.n,3)*N*em*.07,y=l.y-em*.05+poch*s.x+los(s.n,4)*N*em*.09;
       c.save();c.translate(x,y);c.rotate(poch+los(s.n,5)*N*.022);const r=1+los(s.n,6)*N*.05;c.transform(r,0,-los(s.n,7)*N*.07,r,0,0);
       c.globalAlpha=1-Math.abs(los(s.n,8))*N*.22;c.fillText(s.s,0,0);c.restore()}
   }
   c.restore()
 }
 let u,tm;
-function brak(){const f=fam(),z=[...new Set(S.txt.replace(/\s/g,''))].filter(ch=>{mc.letterSpacing='0px';mc.font=`100px ${f}, monospace`;const a=mc.measureText(ch).width;mc.font=`100px ${f}, serif`;return Math.abs(a-mc.measureText(ch).width)>.01});
-  $('warn').textContent=z.length?'To pismo nie ma znaków: '+z.slice(0,20).join(' ')+' - będą wyglądać inaczej niż reszta.':''}
+function brak(){const f=fam(),z=[...new Set((S.koperta?S.nad+S.adr:S.txt).replace(/\s/g,''))].filter(ch=>{mc.letterSpacing='0px';mc.font=`100px ${f}, monospace`;const a=mc.measureText(ch).width;mc.font=`100px ${f}, serif`;return Math.abs(a-mc.measureText(ch).width)>.01});
+  $('warn').textContent=z.length?'To pismo nie ma znaków: '+z.slice(0,20).join(' ')+' - będą wyglądać inaczej niż reszta.':u.maly?'Adres był za duży, więc zmniejszyłem go, żeby się zmieścił na kopercie.':''}
 function odswiez(){
   u=uloz();const r=$('r');
   while(r.querySelectorAll('canvas').length>u.strony.length){r.lastChild.remove();r.lastChild.remove()}
   while(r.querySelectorAll('canvas').length<u.strony.length)r.append(document.createElement('canvas'),document.createElement('p'));
   const W=FORMATY[S.format][0],dpi=Math.min(150,900*25.4/W);
-  r.querySelectorAll('canvas').forEach((cv,i)=>{rysuj(cv,u,i,dpi,true);cv.style.width=Math.min(780,W*3.4)+'px';cv.setAttribute('role','img');cv.setAttribute('aria-label','Podgląd strony '+(i+1));cv.nextSibling.textContent=`Strona ${i+1} z ${u.strony.length}`});
+  r.querySelectorAll('canvas').forEach((cv,i)=>{rysuj(cv,u,i,dpi,true,true);cv.style.width=Math.min(S.koperta?860:780,W*(S.koperta?3.8:3.4))+'px';cv.setAttribute('role','img');cv.setAttribute('aria-label','Podgląd strony '+(i+1));cv.nextSibling.textContent=S.koperta?`Koperta ${W} × ${FORMATY[S.format][1]} mm. Ramka na znaczek nie będzie drukowana.`:`Strona ${i+1} z ${u.strony.length}`});
   brak();try{localStorage.setItem('pismo-odreczne',JSON.stringify(S))}catch(e){}
 }
 const pozniej=()=>{clearTimeout(tm);tm=setTimeout(odswiez,60)};
 async function wczytaj(){try{await document.fonts.load(`40px ${fam()}`,'aąłß')}catch(e){}}
 function panel(){
+  document.body.classList.toggle('koperta',S.koperta);$('tList').className=S.koperta?'':'on';$('tKop').className=S.koperta?'on':'';
+  $('format').replaceChildren(...Object.keys(FORMATY).filter(k=>!!KOPERTY[k]===S.koperta).map(k=>new Option(FORMATY[k][2],k)));
+  $('nad').value=S.nad;$('adr').value=S.adr;$('obr').checked=S.obr;ksiazka();
   $('t').value=S.txt;$('papier').value=S.papier;$('format').value=S.format;$('beztla').checked=S.beztla;
   $('pisma').replaceChildren(...PISMA.map((n,i)=>guz(n,'P'+i,i)),...(wlasne?[guz('Moje pismo','Wlasne','w')]:[]));
   $('inks').replaceChildren(...TUSZE.map((t,i)=>{const b=document.createElement('button');b.className='ink'+(S.tusz===t?' on':'');b.style.cssText='background:'+t+'!important';b.title=b.ariaLabel=['Niebieski','Czarny','Czerwony','Zielony','Fioletowy','Brązowy'][i];b.onclick=()=>{S.tusz=t;panel();pozniej()};return b}));
   const k=document.createElement('input');k.type='color';k.value=S.tusz;k.title=k.ariaLabel='Inny kolor';k.oninput=()=>{S.tusz=k.value;pozniej()};$('inks').append(k);
-  $('suw').replaceChildren(...SUW.map(([id,n,a,b,st,,j])=>{const d=document.createElement('label');d.className='s';d.innerHTML=`<span>${n}</span><input type="range" min="${a}" max="${b}" step="${st}"><output></output>`;const[,r,o]=d.children;r.value=S[id];const p=()=>o.textContent=String(+r.value).replace('.',',')+j;p();r.oninput=()=>{S[id]=+r.value;p();pozniej()};return d}));
+  $('suw').replaceChildren(...(S.koperta?[...(S.format==='KW'?KWYM:[]),...KSUW]:SUW).map(([id,n,a,b,st,,j])=>{const d=document.createElement('label');d.className='s';d.innerHTML=`<span>${n}</span><input type="range" min="${a}" max="${b}" step="${st}"><output></output>`;const[,r,o]=d.children;r.value=S[id];const p=()=>o.textContent=String(+r.value).replace('.',',')+j;p();r.oninput=()=>{S[id]=+r.value;p();pozniej()};return d}));
 }
 function guz(n,f,i){const b=document.createElement('button');b.textContent=n;b.style.fontFamily=f;if(S.pismo===i)b.className='on';b.onclick=async()=>{S.pismo=i;panel();await wczytaj();odswiez()};return b}
-for(const k in PAPIERY)$('papier').add(new Option(PAPIERY[k],k));for(const k in FORMATY)$('format').add(new Option(FORMATY[k][2],k));
+for(const k in PAPIERY)$('papier').add(new Option(PAPIERY[k],k));
+let KS=[];try{KS=JSON.parse(localStorage.getItem('pismo-adresy'))||[]}catch(e){}
+function ksiazka(){$('ksiazka').replaceChildren(new Option(KS.length?'Wybierz zapisany adres':'Brak zapisanych adresów',''),...KS.map((a,i)=>new Option(a.split('\n')[0],i)))}
+const zapKs=()=>{try{localStorage.setItem('pismo-adresy',JSON.stringify(KS))}catch(e){alert('Przeglądarka nie pozwala zapisać adresu.')}ksiazka()};
+$('zapam').onclick=()=>{const a=S.adr.trim();if(!a)return;if(!KS.includes(a)){KS.push(a);KS.sort((x,y)=>x.localeCompare(y,'pl'))}zapKs();$('ksiazka').value=KS.indexOf(a)};
+$('ksiazka').onchange=()=>{const a=KS[$('ksiazka').value];if(a){S.adr=a;$('adr').value=a;pozniej()}};
+$('usun').onclick=()=>{const i=$('ksiazka').value;if(i===''){alert('Najpierw wybierz adres z listy.');return}if(confirm('Usunąć ten adres z listy?')){KS.splice(+i,1);zapKs()}};
+for(const id of['nad','adr'])$(id).oninput=()=>{S[id]=$(id).value;pozniej()};
+$('obr').onchange=()=>{S.obr=$('obr').checked;pozniej()};
+const tryb=k=>{if(S.koperta===k)return;S[S.koperta?'kformat':'lformat']=S.format;S.koperta=k;S.format=S[k?'kformat':'lformat'];panel();odswiez()};
+$('tList').onclick=()=>tryb(false);$('tKop').onclick=()=>tryb(true);
 $('t').oninput=()=>{S.txt=$('t').value;pozniej()};
 $('papier').onchange=()=>{S.papier=$('papier').value;if(S.papier==='wlasne'&&!tloImg)$('tlo').click();pozniej()};
-$('format').onchange=()=>{S.format=$('format').value;pozniej()};
+$('format').onchange=()=>{S.format=$('format').value;if(S.koperta){const[W,H]=FORMATY[S.format];S.kx=Math.round(W*.48);S.ky=Math.round(H*.44);panel()}pozniej()};
 $('beztla').onchange=()=>{S.beztla=$('beztla').checked;pozniej()};
 $('inaczej').onclick=()=>{S.ziarno++;odswiez()};
-$('reset').onclick=async()=>{if(confirm('Przywrócić ustawienia początkowe? Tekst zostanie.')){S={...DOM,txt:S.txt};panel();await wczytaj();odswiez()}};
+$('reset').onclick=async()=>{if(confirm('Przywrócić ustawienia początkowe? Tekst zostanie.')){S={...DOM,txt:S.txt,nad:S.nad,adr:S.adr,koperta:S.koperta,format:S.koperta?'DL':'A4'};panel();await wczytaj();odswiez()}};
 $('tlo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image;i.onload=()=>{tloImg=i;S.papier='wlasne';panel();odswiez()};i.onerror=()=>alert('Nie mogę otworzyć tego obrazka.');i.src=URL.createObjectURL(f);e.target.value=''};
 $('ttf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const ff=await new FontFace('Wlasne',await f.arrayBuffer()).load();document.fonts.forEach(x=>{if(x.family.replace(/"/g,'')==='Wlasne')document.fonts.delete(x)});document.fonts.add(ff);delete xh.Wlasne;wlasne=true;S.pismo='w';panel();odswiez()}catch(x){alert('Tego pliku nie da się użyć jako pisma. Potrzebny jest plik .ttf albo .otf.')}};
 function zapisz(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
 const DPI=()=>S.format==='A3'?200:300,blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function strony(typ,q){clearTimeout(tm);odswiez();const o=[];for(let i=0;i<u.strony.length;i++){const c=document.createElement('canvas');rysuj(c,u,i,DPI(),!S.beztla);o.push({b:await blob(c,typ,q),w:c.width,h:c.height});c.width=0}return o}
 const zajety=async(id,f)=>{const b=$(id),t=b.textContent;b.disabled=true;b.textContent='Chwileczkę...';await new Promise(r=>setTimeout(r,30));try{await f()}catch(e){alert('Nie udało się: '+e.message)}b.disabled=false;b.textContent=t};
-$('png').onclick=()=>zajety('png',async()=>{const s=await strony('image/png');for(let i=0;i<s.length;i++){zapisz(s[i].b,`pismo-${i+1}.png`);await new Promise(r=>setTimeout(r,350))}});
+$('png').onclick=()=>zajety('png',async()=>{const s=await strony('image/png');for(let i=0;i<s.length;i++){zapisz(s[i].b,`${S.koperta?'koperta':'pismo'}-${i+1}.png`);await new Promise(r=>setTimeout(r,350))}});
 $('pdf').onclick=()=>zajety('pdf',async()=>{
   const s=await strony('image/jpeg',.93),[W,H]=FORMATY[S.format].map(v=>typeof v==='number'?(v*72/25.4).toFixed(2):v),cz=[],poz=[];let d=0;
   const p=x=>{cz.push(x);d+=typeof x==='string'?x.length:x.size},ob=(n,x)=>{poz[n]=d;p(`${n} 0 obj\n`);x();p('\nendobj\n')};
@@ -194,10 +233,10 @@ $('pdf').onclick=()=>zajety('pdf',async()=>{
   s.forEach((g,i)=>{const n=3+i*3,t=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;ob(n,()=>p(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`));
     ob(n+1,()=>{p(`<</Type/XObject/Subtype/Image/Width ${g.w}/Height ${g.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${g.b.size}>>stream\n`);p(g.b);p('\nendstream')});ob(n+2,()=>p(`<</Length ${t.length}>>stream\n${t}\nendstream`))});
   const x=d,n=3+s.length*3;p(`xref\n0 ${n}\n0000000000 65535 f \n`+poz.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
-  zapisz(new Blob(cz,{type:'application/pdf'}),'pismo.pdf')});
+  zapisz(new Blob(cz,{type:'application/pdf'}),(S.koperta?'koperta':'pismo')+'.pdf')});
 $('drukuj').onclick=()=>zajety('drukuj',async()=>{const s=await strony('image/png'),[W,H]=FORMATY[S.format];$('ps').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#druk img{width:${W}mm;height:${H-.3}mm}}`;
   $('druk').querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));$('druk').replaceChildren(...s.map(g=>{const i=new Image;i.src=URL.createObjectURL(g.b);return i}));await Promise.all([...$('druk').children].map(i=>i.decode()));window.print()});
-$('zap').onclick=()=>zapisz(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),'pismo-projekt.json');
-$('otw').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const z=JSON.parse(await f.text());if(typeof z.txt!=='string')throw 0;const n={...DOM};for(const k in DOM)if(k in z&&(k==='pismo'||typeof z[k]===typeof DOM[k]))n[k]=z[k];if(!(n.pismo in PISMA)&&!(n.pismo==='w'&&wlasne))n.pismo=0;if(!PAPIERY[n.papier]||(n.papier==='wlasne'&&!tloImg))n.papier='gladka';if(!FORMATY[n.format])n.format='A4';S=n;panel();await wczytaj();odswiez()}catch(x){alert('To nie jest projekt z tego programu.')}};
+$('zap').onclick=()=>zapisz(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),(S.koperta?'koperta':'pismo')+'-projekt.json');
+$('otw').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const z=JSON.parse(await f.text());if(typeof z.txt!=='string')throw 0;const n={...DOM};for(const k in DOM)if(k in z&&(k==='pismo'||typeof z[k]===typeof DOM[k]))n[k]=z[k];if(!(n.pismo in PISMA)&&!(n.pismo==='w'&&wlasne))n.pismo=0;if(!PAPIERY[n.papier]||(n.papier==='wlasne'&&!tloImg))n.papier='gladka';if(!FORMATY[n.format]||!!KOPERTY[n.format]!==n.koperta)n.format=n.koperta?'DL':'A4';S=n;panel();await wczytaj();odswiez()}catch(x){alert('To nie jest projekt z tego programu.')}};
 (async()=>{panel();await wczytaj();odswiez()})();
 </script></body></html>
